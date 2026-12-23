@@ -1,0 +1,161 @@
+name: Publicar addons .mcaddon
+
+# Cada push valida los .mcaddon y los deja listos para descargar:
+#  - Como artefacto del workflow (todos los push / PR).
+#  - Como Release de GitHub con los .mcaddon adjuntos (push a main/master,
+#    tags v* o ejecución manual), listos para abrir con Minecraft Bedrock.
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: "Publicar/actualizar el Release con los .mcaddon"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener repositorio
+        uses: actions/checkout@v4
+
+      - name: Comprobar que solo haya .mcaddon en la raiz
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "Archivos en la raiz:"
+          find . -maxdepth 1 -type f -printf '%f\n' | sort
+          unexpected=$(find . -maxdepth 1 -type f ! -name '*.mcaddon' -printf '%f\n')
+          if [ -n "$unexpected" ]; then
+            echo "::error::Hay archivos que no son .mcaddon en la raiz:"
+            echo "$unexpected"
+            exit 1
+          fi
+          count=$(find . -maxdepth 1 -type f -name '*.mcaddon' | wc -l)
+          if [ "$count" -eq 0 ]; then
+            echo "::error::No se encontro ningun archivo .mcaddon"
+            exit 1
+          fi
+          echo "OK: $count archivo(s) .mcaddon, sin archivos de pagina web."
+
+      - name: Validar estructura de los .mcaddon
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import io, json, re, sys, zipfile
+          from pathlib import Path
+
+          UUID = re.compile(r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$', re.I)
+          WEB_JUNK = ('.html', '.tsx', '.ts', '.css', '.json')  # .json se revisa por ruta abajo
+          WEB_NAMES = {'package.json', 'package-lock.json', 'vite.config.ts',
+                       'tsconfig.json', 'index.html', 'main.tsx', 'App.tsx'}
+          WEB_PREFIXES = ('src/', 'public/', 'node_modules/', '.git/')
+
+          packs = sorted(Path('.').glob('*.mcaddon'))
+          assert packs, 'No hay .mcaddon que validar'
+
+          for mcaddon in packs:
+              print(f'\n=== {mcaddon.name} ===')
+              with zipfile.ZipFile(mcaddon) as outer:
+                  bad = outer.testzip()
+                  assert bad is None, f'{mcaddon.name}: archivo corrupto: {bad}'
+                  entries = outer.namelist()
+                  assert entries, f'{mcaddon.name}: vacio'
+                  for entry in entries:
+                      assert '/' not in entry.rstrip('/') and entry.lower().endswith('.mcpack'), (
+                          f'{mcaddon.name}: entrada inesperada "{entry}" (solo .mcpack en la raiz)')
+
+                  found = {'bp': None, 'rp': None}
+                  for entry in entries:
+                      with zipfile.ZipFile(io.BytesIO(outer.read(entry))) as inner:
+                          assert inner.testzip() is None, f'{entry}: corrupto'
+                          names = inner.namelist()
+                          for n in names:
+                              assert not any(n.startswith(p) for p in WEB_PREFIXES), (
+                                  f'{entry}: contiene archivos de pagina web: {n}')
+                              assert Path(n).name not in WEB_NAMES, (
+                                  f'{entry}: contiene archivo de pagina web: {n}')
+                          assert 'manifest.json' in names, f'{entry}: falta manifest.json en la raiz'
+                          man = json.loads(inner.read('manifest.json'))
+                          assert man.get('format_version') == 2, f'{entry}: format_version invalido'
+                          header = man.get('header', {})
+                          assert header.get('name'), f'{entry}: falta header.name'
+                          assert UUID.match(header.get('uuid', '')), f'{entry}: UUID invalido'
+                          assert isinstance(header.get('version'), list) and len(header['version']) == 3, (
+                              f'{entry}: header.version invalido')
+                          types = {m.get('type') for m in man.get('modules', [])}
+                          assert types, f'{entry}: sin modules'
+                          if 'resources' in types:
+                              found['rp'] = (header['uuid'], header['name'])
+                          elif types & {'data', 'script'}:
+                              found['bp'] = (header['uuid'], header['name'])
+                          else:
+                              raise AssertionError(f'{entry}: modulo desconocido {types}')
+                          print(f'  OK {entry}: {header["name"]} v{header["version"]} '
+                                f'({len(names)} archivos)')
+
+                  assert found['bp'], f'{mcaddon.name}: falta el Behavior Pack'
+                  assert found['rp'], f'{mcaddon.name}: falta el Resource Pack'
+                  print(f'  Pack completo: BP + RP listos para importar en Minecraft Bedrock')
+
+          print('\nValidacion correcta: todos los .mcaddon estan listos.')
+          PY
+
+      - name: Subir packs como artefacto del workflow
+        uses: actions/upload-artifact@v4
+        with:
+          name: avatar-four-elements-mcaddon
+          path: "*.mcaddon"
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publicar Release con los packs listos para Minecraft
+        if: >-
+          github.event_name != 'pull_request' &&
+          (startsWith(github.ref, 'refs/tags/v') ||
+           github.ref == 'refs/heads/main' ||
+           github.ref == 'refs/heads/master' ||
+           (github.event_name == 'workflow_dispatch' && inputs.release))
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            TAG="${GITHUB_REF_NAME}"
+          else
+            TAG="latest"
+          fi
+
+          cat > "$RUNNER_TEMP/notas.md" <<'EOF'
+          ## Avatar: Four Elements PE — packs listos para Minecraft Bedrock
+
+          Descarga **uno** de los `.mcaddon` adjuntos y ábrelo con Minecraft:
+          - En **Android**: toca el archivo en Descargas y elige Minecraft.
+          - En **iOS / iPadOS**: Compartir → Minecraft.
+          - En **Windows**: doble clic sobre el `.mcaddon`.
+
+          Después, en los ajustes del mundo, activa **Avatar BP** y **Avatar RP** (y los scripts del mundo) y entra: aparecerá el menú para elegir elemento.
+
+          Requiere **Minecraft Bedrock 1.21.50 o superior**.
+
+          > Se incluyen dos versiones del mismo addon. Impórtalas y usa **una por mundo**; no actives ambas a la vez en el mismo mundo.
+          EOF
+
+          TITLE="Avatar: Four Elements PE (${TAG})"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" *.mcaddon --clobber
+            echo "Release $TAG actualizado con los .mcaddon."
+          else
+            gh release create "$TAG" *.mcaddon --title "$TITLE" --notes-file "$RUNNER_TEMP/notas.md"
+            echo "Release $TAG creado con los .mcaddon."
+          fi
