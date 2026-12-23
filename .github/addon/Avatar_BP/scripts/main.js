@@ -2,7 +2,7 @@
  * ============================================================================
  *  AVATAR: FOUR ELEMENTS PE  -  scripts/main.js   (ENTRADA DEL ADDON)
  * ============================================================================
- *  Motor central (FASE 1):
+ *  Motor central (FASE 1 + FASE 2):
  *   - Bienvenida automática al entrar por primera vez.
  *   - Entrada 100% táctil mediante el "Pergamino de Control":
  *
@@ -17,8 +17,8 @@
  *   - Bucle de "hold" cada 2 ticks SOLO mientras alguien mantiene una técnica.
  *   - Persistencia automática cada 5 s.
  *
- *  La FASE 2 añadirá `import "./physics.js"` y los archivos de técnicas, que
- *  se registran con registerAbility() (ver registry.js).
+ *  FASE 2: combat_physics.js + elements/{water,earth,fire,air,non_bender}.js
+ *  registran las 20 técnicas activas con registerAbility() (ver registry.js).
  * ============================================================================
  */
 
@@ -49,12 +49,18 @@ import {
 } from "./database.js";
 import { getHandler } from "./registry.js";
 import { flash, sound, updateHud, clearHudState, grantXp } from "./hud.js";
-// FASE 2 (Parte 1): físicas vectoriales + Agua Control y Tierra Control
+// FASE 2: físicas vectoriales + los 5 elementos (20 técnicas activas)
 import { registerWater } from "./elements/water.js";
 import { registerEarth } from "./elements/earth.js";
+import { registerFire } from "./elements/fire.js";
+import { registerAir } from "./elements/air.js";
+import { registerNonBender } from "./elements/non_bender.js";
 
 registerWater();
 registerEarth();
+registerFire();
+registerAir();
+registerNonBender();
 import { openWelcomeMenu, openMasteryMenu } from "./ui.js";
 
 // ---------------------------------------------------------------------------
@@ -530,4 +536,4 @@ system.afterEvents.scriptEventReceive.subscribe(
   { namespaces: ["avatar"] }
 );
 
-console.warn("[Avatar: Four Elements PE] Fase 2 Parte 1 cargada: físicas vectoriales, Agua Control y Tierra Control listos.");
+console.warn("[Avatar: Four Elements PE] Fase 2 completa cargada: físicas vectoriales y 20 técnicas de Agua, Tierra, Fuego, Aire y No Maestro listas.");

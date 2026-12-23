@@ -59,6 +59,10 @@ export const PARTICLES = {
   ice: ["minecraft:dripping_water", "minecraft:water_splash_particle_manual"],
   earth: ["minecraft:large_smoke", "minecraft:explosion"],
   rock: ["minecraft:large_smoke", "minecraft:critical_hit_emitter"],
+  fire: ["minecraft:basic_flame_particle", "minecraft:flame", "minecraft:large_smoke"],
+  lightning: ["minecraft:portal", "minecraft:critical_hit_emitter", "minecraft:large_smoke"],
+  air: ["minecraft:white_smoke", "minecraft:large_smoke"],
+  smoke: ["minecraft:large_smoke", "minecraft:white_smoke"],
   hit: ["minecraft:critical_hit_emitter", "minecraft:large_smoke"],
   heal: ["minecraft:heart", "minecraft:critical_hit_emitter"],
   fallback: "minecraft:large_smoke",
@@ -571,6 +575,7 @@ function stopPhysicsLoop() {
  *   slowness    ticks de lentitud al impactar (opcional)
  *   onHit       (target, point, projectile) => void (opcional)
  *   onEnd       (point, hitSomething) => void (opcional)
+ *   returnToOwner  true -> curva y regresa al lanzador (búmeran)
  */
 export function launchProjectile(opt) {
   if (!opt || !opt.player || !isValidEntity(opt.player)) return null;
@@ -604,6 +609,9 @@ export function launchProjectile(opt) {
     lastTick: system.currentTick,
     emitEvery: opt.emitEvery || 2,
     tickCount: 0,
+    returnToOwner: opt.returnToOwner === true,
+    returning: false,
+    maxTravel: opt.maxTravel || Math.max(4, (opt.range || 16) * 2.4),
   });
 
   startPhysicsLoop();
@@ -679,6 +687,25 @@ function physicsTick() {
     p.lastTick = now;
     p.tickCount++;
 
+    // Búmeran: al llegar a la mitad del alcance, gira hacia el jugador
+    if (p.returnToOwner) {
+      const owner = world.getEntity(p.ownerId);
+      if (isValidEntity(owner)) {
+        const toOwner = vecSub(vecAdd(owner.location, { x: 0, y: 1.2, z: 0 }), p.pos);
+        if (!p.returning && p.traveled >= p.range) p.returning = true;
+        if (p.returning) {
+          if (vecLen(toOwner) <= 1.6) {
+            endProjectile(id, p.pos, false);
+            continue;
+          }
+          p.dir = vecNorm(toOwner);
+        }
+      } else {
+        endProjectile(id, p.pos, false);
+        continue;
+      }
+    }
+
     const stepLen = p.speed * dt;
     const substeps = Math.min(MAX_SUBSTEPS, Math.max(1, Math.ceil(stepLen / 0.45)));
     let terminated = false;
@@ -704,7 +731,7 @@ function physicsTick() {
         terminated = true;
         break;
       }
-      if (p.traveled >= p.range) {
+      if (p.traveled >= p.maxTravel || (!p.returnToOwner && p.traveled >= p.range)) {
         endProjectile(id, to, false);
         terminated = true;
         break;
@@ -737,4 +764,101 @@ export function isFullMoonNight() {
   } catch (e) {
     return false;
   }
+}
+
+/** true durante el día Bedrock (0..12500 y 23000..24000 ticks). */
+export function isDaytime() {
+  try {
+    const time = world.getTimeOfDay();
+    return time < 12500 || time > 23000;
+  } catch (e) {
+    return true;
+  }
+}
+
+/** Enciende o apaga una entidad sin lanzar excepciones. */
+export function setOnFireSafe(entity, seconds) {
+  if (!isValidEntity(entity)) return false;
+  try {
+    entity.setOnFire(Math.max(0, seconds), false);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+/** Apaga llamas de entidades y bloques de fuego en el cono frontal (tope 6). */
+export function extinguishFlames(dimension, origin, direction, range) {
+  if (!dimension) return 0;
+  let cleared = 0;
+  const h = horizontalDir(direction);
+  const targets = coneTargets(origin, h, range, 0.0, { dimension, limit: 8 });
+  for (let i = 0; i < targets.length; i++) {
+    if (setOnFireSafe(targets[i].entity, 0)) cleared++;
+  }
+  const step = 0.75;
+  for (let d = 1; d <= Math.min(range, 6) && cleared < 8; d += step) {
+    const pos = vecAdd(origin, vecScale(h, d));
+    pos.y = Math.floor(origin.y);
+    pos.x = Math.floor(pos.x);
+    pos.z = Math.floor(pos.z);
+    try {
+      const b = dimension.getBlock(pos);
+      if (b && (b.typeId === "minecraft:fire" || b.typeId === "minecraft:soul_fire")) {
+        b.setBlockType("minecraft:air");
+        cleared++;
+      }
+    } catch (e) {
+      /* chunk descargado o bloque protegido */
+    }
+  }
+  return cleared;
+}
+
+const VANILLA_PROJECTILES = {
+  "minecraft:arrow": true,
+  "minecraft:spectral_arrow": true,
+  "minecraft:trident": true,
+  "minecraft:snowball": true,
+  "minecraft:egg": true,
+  "minecraft:small_fireball": true,
+  "minecraft:fireball": true,
+  "minecraft:shulker_bullet": true,
+};
+
+/**
+ * Destruye proyectiles entrantes (tanto del motor script como proyectiles
+ * vanilla) dentro de un radio.Usado por Anillo de Fuego y Redirección.
+ * Devuelve cuántos proyectiles se eliminaron.
+ */
+export function clearIncomingProjectiles(dimension, origin, radius, ownerId) {
+  if (!dimension || !origin) return 0;
+  let destroyed = 0;
+
+  // Proyectiles de nuestro motor (no propios)
+  for (const [id, p] of projectiles) {
+    if (p.ownerId === ownerId || p.dimension !== dimension) continue;
+    if (distanceSq(p.pos, origin) > radius * radius) continue;
+    endProjectile(id, p.pos, false);
+    destroyed++;
+  }
+
+  // Proyectiles vanilla cercanos
+  try {
+    const entities = queryEntities(dimension, origin, radius + HIT_RADIUS);
+    for (let i = 0; i < entities.length; i++) {
+      const e = entities[i];
+      if (!VANILLA_PROJECTILES[e.typeId]) continue;
+      if (distanceSq(vecAdd(e.location, { x: 0, y: 0.5, z: 0 }), origin) > radius * radius) continue;
+      try {
+        e.remove();
+        destroyed++;
+      } catch (e2) {
+        /* ya desapareció */
+      }
+    }
+  } catch (e) {
+    /* consulta no disponible */
+  }
+  return destroyed;
 }

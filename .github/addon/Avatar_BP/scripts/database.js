@@ -204,6 +204,7 @@ export const ABILITIES = {
   none_boomerang: A("none_boomerang", "none", "Búmeran", "Golpea y regresa a ti.", 3, 5, 40),
   none_acrobat: A("none_acrobat", "none", "Salto Acrobático", "Voltereta larga y ágil.", 5, 6, 40),
   none_smoke: A("none_smoke", "none", "Bomba de Humo", "Nube que te oculta.", 8, 10, 120),
+  none_strike: A("none_strike", "none", "Estocada Precisa", "Golpe crítico que ignora parte de la armadura.", 8, 8, 25),
 };
 
 // ---------------------------------------------------------------------------
@@ -219,6 +220,8 @@ export const PASSIVES = {
   fire_day: { id: "fire_day", element: "fire", name: "Poder Diurno", unlockLevel: 5 },
   air_nofall: { id: "air_nofall", element: "air", name: "Sin Daño de Caída", unlockLevel: 1 },
   air_speed: { id: "air_speed", element: "air", name: "Velocidad Permanente", unlockLevel: 5 },
+  none_regen: { id: "none_regen", element: "none", name: "Espíritu Indomable", unlockLevel: 1 },
+  none_stability: { id: "none_stability", element: "none", name: "Postura Firme", unlockLevel: 5 },
 };
 
 /** Devuelve las técnicas disponibles para un elemento (el Avatar tiene las 20). */
@@ -228,10 +231,10 @@ export function getPool(element) {
   return list.filter((a) => a.element === element);
 }
 
-/** Devuelve las pasivas de un elemento (el Avatar tiene las 8). */
+/** Devuelve las pasivas de un elemento (el Avatar tiene las 8 de los 4 elementos). */
 export function getPassivePool(element) {
   const list = Object.values(PASSIVES);
-  if (element === "avatar") return list;
+  if (element === "avatar") return list.filter((p) => p.element !== "none");
   return list.filter((p) => p.element === element);
 }
 
@@ -295,6 +298,8 @@ export function computeMaxChi(element, level) {
 export function getRegenPerSecond(data) {
   const c = (ELEMENTS[data.element] || ELEMENTS.none).chi;
   let r = c.regen + data.level * c.regenPerLevel;
+  // Pasiva none_regen: +35% de regeneración base para No Maestros
+  if (data.element === "none" && data.level >= PASSIVES.none_regen.unlockLevel) r *= 1.35;
   r *= data.rt.regenMult || 1; //     Fase 4: trajes de las naciones
   if (data.avatarState) r *= 2; //    Fase 3: Estado Avatar
   return r;
@@ -419,7 +424,23 @@ export function dropCache(playerId) {
  */
 export function syncUnlocks(data) {
   const added = [];
-  for (const ab of getPool(data.element)) {
+  let pool = getPool(data.element);
+
+  // El Avatar reparte sus slots automáticos entre los 4 elementos para poder
+  // rotar y usar Agua, Tierra, Fuego y Aire desde el nivel 1.
+  if (data.element === "avatar") {
+    const byElement = { water: [], earth: [], fire: [], air: [] };
+    for (const ab of pool) byElement[ab.element].push(ab);
+    const mixed = [];
+    for (let i = 0; i < 5; i++) {
+      for (const el of PURE_ELEMENTS) {
+        if (byElement[el][i]) mixed.push(byElement[el][i]);
+      }
+    }
+    pool = mixed;
+  }
+
+  for (const ab of pool) {
     if (ab.unlockLevel <= data.level && !data.unlocked.includes(ab.id)) {
       data.unlocked.push(ab.id);
       added.push(ab);
@@ -463,7 +484,8 @@ export function hasPassive(player, passiveId) {
   const d = getData(player);
   const p = PASSIVES[passiveId];
   if (!d.setup || !p) return false;
-  const ok = d.element === "avatar" || d.element === p.element;
+  // El Avatar hereda las 8 pasivas de los 4 elementos, no las de No Maestro.
+  const ok = d.element === "avatar" ? p.element !== "none" : d.element === p.element;
   return ok && d.level >= p.unlockLevel;
 }
 
