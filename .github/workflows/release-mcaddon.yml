@@ -25,7 +25,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Obtener repositorio
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Comprobar que solo haya .mcaddon en la raiz
         shell: bash
@@ -110,7 +110,7 @@ jobs:
           PY
 
       - name: Subir packs como artefacto del workflow
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: avatar-four-elements-mcaddon
           path: "*.mcaddon"
