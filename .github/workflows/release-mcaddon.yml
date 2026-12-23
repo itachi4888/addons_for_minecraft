@@ -135,26 +135,13 @@ jobs:
             TAG="latest"
           fi
 
-          cat > "$RUNNER_TEMP/notas.md" <<'EOF'
-          ## Avatar: Four Elements PE — packs listos para Minecraft Bedrock
-
-          Descarga **uno** de los `.mcaddon` adjuntos y ábrelo con Minecraft:
-          - En **Android**: toca el archivo en Descargas y elige Minecraft.
-          - En **iOS / iPadOS**: Compartir → Minecraft.
-          - En **Windows**: doble clic sobre el `.mcaddon`.
-
-          Después, en los ajustes del mundo, activa **Avatar BP** y **Avatar RP** (y los scripts del mundo) y entra: aparecerá el menú para elegir elemento.
-
-          Requiere **Minecraft Bedrock 1.21.50 o superior**.
-
-          > Se incluyen dos versiones del mismo addon. Impórtalas y usa **una por mundo**; no actives ambas a la vez en el mismo mundo.
-          EOF
-
           TITLE="Avatar: Four Elements PE (${TAG})"
+          NOTAS=".github/TUTORIAL.md"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" *.mcaddon --clobber
-            echo "Release $TAG actualizado con los .mcaddon."
+            gh release edit "$TAG" --title "$TITLE" --notes-file "$NOTAS"
+            echo "Release $TAG actualizado con los .mcaddon y el tutorial."
           else
-            gh release create "$TAG" *.mcaddon --title "$TITLE" --notes-file "$RUNNER_TEMP/notas.md"
-            echo "Release $TAG creado con los .mcaddon."
+            gh release create "$TAG" *.mcaddon --title "$TITLE" --notes-file "$NOTAS"
+            echo "Release $TAG creado con los .mcaddon y el tutorial."
           fi
