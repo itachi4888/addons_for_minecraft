@@ -1,0 +1,38 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "avatar:winged_lemur",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/winged_lemur"
+      },
+      "geometry": {
+        "default": "geometry.avatar.winged_lemur"
+      },
+      "animations": {
+        "fly": "animation.avatar.winged_lemur.fly",
+        "idle": "animation.avatar.winged_lemur.idle"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "fly": "query.is_on_ground == 0"
+          },
+          {
+            "idle": "query.is_on_ground == 1"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.avatar.winged_lemur"
+      ],
+      "spawn_egg": {
+        "base_color": "#FAFAFA",
+        "overlay_color": "#43A047"
+      }
+    }
+  }
+}

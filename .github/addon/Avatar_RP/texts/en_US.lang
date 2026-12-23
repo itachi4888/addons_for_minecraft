@@ -1,2 +1,6 @@
 item.avatar:bending_scroll=§6Bending Scroll
 item.avatar:reset_token=§dReset Orb
+
+item.avatar:air_glider.name=Air Nomad Glider
+entity.avatar:sky_bison.name=Sky Bison (Appa)
+entity.avatar:winged_lemur.name=Winged Lemur (Momo)

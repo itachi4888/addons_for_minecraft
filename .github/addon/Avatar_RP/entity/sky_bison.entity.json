@@ -1,0 +1,38 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "avatar:sky_bison",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/sky_bison"
+      },
+      "geometry": {
+        "default": "geometry.avatar.sky_bison"
+      },
+      "animations": {
+        "fly": "animation.avatar.sky_bison.fly",
+        "idle": "animation.avatar.sky_bison.idle"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "fly": "query.is_on_ground == 0"
+          },
+          {
+            "idle": "query.is_on_ground == 1"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.avatar.sky_bison"
+      ],
+      "spawn_egg": {
+        "base_color": "#EFEBE9",
+        "overlay_color": "#6D4C41"
+      }
+    }
+  }
+}

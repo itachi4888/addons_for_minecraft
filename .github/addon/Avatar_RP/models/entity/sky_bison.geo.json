@@ -1,0 +1,263 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.avatar.sky_bison",
+        "texture_width": 128,
+        "texture_height": 128,
+        "visible_bounds_width": 5,
+        "visible_bounds_height": 4,
+        "visible_bounds_offset": [
+          0,
+          1.5,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "body",
+          "pivot": [
+            0,
+            18,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -14,
+                12,
+                -20
+              ],
+              "size": [
+                28,
+                18,
+                38
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "head",
+          "parent": "body",
+          "pivot": [
+            0,
+            20,
+            -20
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -10,
+                12,
+                -32
+              ],
+              "size": [
+                20,
+                16,
+                12
+              ],
+              "uv": [
+                0,
+                56
+              ]
+            }
+          ]
+        },
+        {
+          "name": "tail",
+          "parent": "body",
+          "pivot": [
+            0,
+            16,
+            18
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -10,
+                13,
+                18
+              ],
+              "size": [
+                20,
+                5,
+                24
+              ],
+              "uv": [
+                0,
+                84
+              ]
+            }
+          ]
+        },
+        {
+          "name": "leg_fl",
+          "parent": "body",
+          "pivot": [
+            -10,
+            12,
+            -12
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -13,
+                0,
+                -15
+              ],
+              "size": [
+                6,
+                12,
+                6
+              ],
+              "uv": [
+                64,
+                56
+              ]
+            }
+          ]
+        },
+        {
+          "name": "leg_fr",
+          "parent": "body",
+          "pivot": [
+            10,
+            12,
+            -12
+          ],
+          "cubes": [
+            {
+              "origin": [
+                7,
+                0,
+                -15
+              ],
+              "size": [
+                6,
+                12,
+                6
+              ],
+              "uv": [
+                64,
+                56
+              ]
+            }
+          ]
+        },
+        {
+          "name": "leg_ml",
+          "parent": "body",
+          "pivot": [
+            -10,
+            12,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -13,
+                0,
+                -3
+              ],
+              "size": [
+                6,
+                12,
+                6
+              ],
+              "uv": [
+                64,
+                56
+              ]
+            }
+          ]
+        },
+        {
+          "name": "leg_mr",
+          "parent": "body",
+          "pivot": [
+            10,
+            12,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                7,
+                0,
+                -3
+              ],
+              "size": [
+                6,
+                12,
+                6
+              ],
+              "uv": [
+                64,
+                56
+              ]
+            }
+          ]
+        },
+        {
+          "name": "leg_bl",
+          "parent": "body",
+          "pivot": [
+            -10,
+            12,
+            12
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -13,
+                0,
+                9
+              ],
+              "size": [
+                6,
+                12,
+                6
+              ],
+              "uv": [
+                64,
+                56
+              ]
+            }
+          ]
+        },
+        {
+          "name": "leg_br",
+          "parent": "body",
+          "pivot": [
+            10,
+            12,
+            12
+          ],
+          "cubes": [
+            {
+              "origin": [
+                7,
+                0,
+                9
+              ],
+              "size": [
+                6,
+                12,
+                6
+              ],
+              "uv": [
+                64,
+                56
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

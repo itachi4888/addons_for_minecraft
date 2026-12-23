@@ -7,6 +7,9 @@
     },
     "avatar_reset_token": {
       "textures": "textures/items/reset_token"
+    },
+    "air_glider": {
+      "textures": "textures/items/air_glider"
     }
   }
 }

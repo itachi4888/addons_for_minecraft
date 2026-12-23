@@ -55,12 +55,19 @@ import { registerEarth } from "./elements/earth.js";
 import { registerFire } from "./elements/fire.js";
 import { registerAir } from "./elements/air.js";
 import { registerNonBender } from "./elements/non_bender.js";
+import {
+  registerAvatarState,
+  tryActivateAvatarState,
+  isAvatarStateActive,
+  deactivateAvatarState,
+} from "./avatar_state.js";
 
 registerWater();
 registerEarth();
 registerFire();
 registerAir();
 registerNonBender();
+registerAvatarState();
 import { openWelcomeMenu, openMasteryMenu } from "./ui.js";
 
 // ---------------------------------------------------------------------------
@@ -99,12 +106,14 @@ function safe(label, fn) {
 function readInput(player) {
   const pitch = player.getRotation().x; // -90 = arriba, +90 = abajo
   const sneaking = player.isSneaking;
+  const jumping = player.isJumping === true;
 
+  if (sneaking && pitch >= 70 && jumping) return { kind: "avatar_state" };
   if (sneaking && pitch <= PITCH_MENU) return { kind: "menu" };
   if (sneaking && pitch >= PITCH_GROUND) return { kind: "cast", variant: "ground" };
   if (sneaking) return { kind: "rotate" };
 
-  const airborne = player.isJumping === true || player.isOnGround === false;
+  const airborne = jumping || player.isOnGround === false;
   if (pitch <= PITCH_AIR && airborne) return { kind: "cast", variant: "air" };
   return { kind: "cast", variant: "normal" };
 }
@@ -131,7 +140,8 @@ function checkCast(player, data, ab, handler, ctx) {
   if (isChiBlocked(player)) return `§cChi BLOQUEADO §7(${chiBlockSecondsLeft(player)}s)`;
   const cd = getCooldownLeft(player, ab.id);
   if (cd > 0) return `§7Recargando... §e${Math.ceil(cd / 20)}s`;
-  if (data.chi < ab.chiCost) return `§cChi insuficiente §7(necesitas ${ab.chiCost})`;
+  const cost = isAvatarStateActive(player) ? 0 : ab.chiCost;
+  if (data.chi < cost) return `§cChi insuficiente §7(necesitas ${cost})`;
   if (handler.canUse) {
     let reason = null;
     safe(`canUse(${ab.id})`, () => {
@@ -170,8 +180,11 @@ function castActive(player, data, variant) {
     return;
   }
 
-  spendChi(player, ab.chiCost);
-  setCooldown(player, ab.id, ab.cooldown);
+  const asActive = isAvatarStateActive(player);
+  const cost = asActive ? 0 : ab.chiCost;
+  const cd = asActive ? Math.ceil(ab.cooldown / 2) : ab.cooldown;
+  if (cost > 0) spendChi(player, cost);
+  setCooldown(player, ab.id, cd);
   safe(`cast(${ab.id})`, () => handler.cast(ctx));
   updateHud(player, true);
 }
@@ -206,9 +219,11 @@ function beginHold(player, data, ab, variant) {
     return;
   }
 
-  spendChi(player, ab.chiCost); // coste inicial
+  const asActive = isAvatarStateActive(player);
+  const cost = asActive ? 0 : ab.chiCost;
+  if (cost > 0) spendChi(player, cost); // coste inicial
   const now = system.currentTick;
-  holds.set(player.id, { player, ab, variant, handler, startTick: now, lastTick: now });
+  holds.set(player.id, { player, ab, variant, handler, startTick: now, lastTick: now, paidCost: cost });
   setRegenPaused(player, true); // no regenerar mientras se canaliza
   sound(player, "random.orb", 0.7);
 
@@ -233,9 +248,10 @@ function endHold(player, reason) {
   }
 
   if (valid) {
-    setCooldown(player, h.ab.id, h.ab.cooldown);
+    const cd = isAvatarStateActive(player) ? Math.ceil(h.ab.cooldown / 2) : h.ab.cooldown;
+    setCooldown(player, h.ab.id, cd);
   } else {
-    addChi(player, h.ab.chiCost); // cancelada antes de tiempo: reembolso
+    if (h.paidCost > 0) addChi(player, h.paidCost); // cancelada antes de tiempo: reembolso
     setCooldown(player, h.ab.id, Math.min(h.ab.cooldown, 10));
   }
   if (reason) flash(player, reason, 30);
@@ -319,6 +335,11 @@ function handleScrollUse(player) {
 
   const input = readInput(player);
 
+  if (input.kind === "avatar_state") {
+    tryActivateAvatarState(player, false);
+    return;
+  }
+
   if (input.kind === "menu") {
     sound(player, "random.pop", 1.2);
     openMasteryMenu(player);
@@ -385,6 +406,32 @@ function handleResetToken(player) {
 function routeItem(player, itemStack) {
   if (!(player instanceof Player) || !itemStack) return;
   if (itemStack.typeId === SCROLL_ID) handleScrollUse(player);
+  else if (itemStack.typeId === "avatar:air_glider") {
+    const data = getData(player);
+    const airborne = player.isOnGround === false || player.isGliding === true;
+    const cost = isAvatarStateActive(player) ? 0 : 12;
+    if (!airborne) {
+      flash(player, "§bPlaneador: §7salta para impulsarte en el aire", 30);
+      return;
+    }
+    if (data.chi < cost) {
+      flash(player, "§cChi insuficiente §7(necesitas 12)", 30);
+      sound(player, "note.bass", 0.6);
+      return;
+    }
+    if (cost > 0) spendChi(player, cost);
+    try {
+      const v = player.getViewDirection();
+      player.applyImpulse({ x: v.x * 0.55, y: 0.72, z: v.z * 0.55 });
+      player.addEffect("slow_falling", 120, { amplifier: 0, showParticles: false });
+      player.dimension.spawnParticle("avatar:air_swirl", player.location);
+    } catch (e) {
+      /* ignore */
+    }
+    sound(player, "mob.phantom.flap", 0.85);
+    flash(player, "§f¡Impulso de Aire!", 20);
+    updateHud(player, true);
+  }
   else if (itemStack.typeId === RESET_ID) handleResetToken(player);
 }
 
@@ -517,6 +564,10 @@ system.afterEvents.scriptEventReceive.subscribe(
           grantXp(player, n);
           player.sendMessage(`§6[Avatar] §f+${n} XP`);
         }
+        break;
+      case "avatar:avatarstate":
+        if (isAvatarStateActive(player)) deactivateAvatarState(player, true);
+        else tryActivateAvatarState(player, true);
         break;
       case "avatar:level":
         if (getData(player).setup && Number.isFinite(n)) {

@@ -53,18 +53,18 @@ const NON_SOLID = {
   "minecraft:flowing_lava": true,
 };
 
-/** Partículas vanilla (Fase 4 las sustituirá por custom particles). */
+/** Partículas personalizadas (Fase 3) con fallback automático si faltan. */
 export const PARTICLES = {
-  water: ["minecraft:water_splash_particle_manual", "minecraft:dripping_water"],
-  ice: ["minecraft:dripping_water", "minecraft:water_splash_particle_manual"],
-  earth: ["minecraft:large_smoke", "minecraft:explosion"],
-  rock: ["minecraft:large_smoke", "minecraft:critical_hit_emitter"],
-  fire: ["minecraft:basic_flame_particle", "minecraft:flame", "minecraft:large_smoke"],
-  lightning: ["minecraft:portal", "minecraft:critical_hit_emitter", "minecraft:large_smoke"],
-  air: ["minecraft:white_smoke", "minecraft:large_smoke"],
+  water: ["avatar:water_whip", "minecraft:water_splash_particle_manual"],
+  ice: ["avatar:water_whip", "minecraft:dripping_water"],
+  earth: ["avatar:earth_rock", "minecraft:large_smoke"],
+  rock: ["avatar:earth_rock", "minecraft:critical_hit_emitter"],
+  fire: ["avatar:fire_blast", "minecraft:basic_flame_particle"],
+  lightning: ["avatar:lightning_bolt", "minecraft:portal"],
+  air: ["avatar:air_swirl", "minecraft:white_smoke"],
   smoke: ["minecraft:large_smoke", "minecraft:white_smoke"],
   hit: ["minecraft:critical_hit_emitter", "minecraft:large_smoke"],
-  heal: ["minecraft:heart", "minecraft:critical_hit_emitter"],
+  heal: ["avatar:state_aura", "minecraft:heart"],
   fallback: "minecraft:large_smoke",
 };
 
@@ -247,6 +247,16 @@ export function healPlayer(player, amount) {
  */
 export function dealDamage(target, amount, attacker) {
   if (!isValidEntity(target) || amount <= 0) return { applied: false, killed: false };
+  // Fase 3: multiplicador x2.5 si el atacante está en Estado Avatar.
+  if (attacker && isValidEntity(attacker)) {
+    try {
+      if (typeof attacker.hasTag === "function" && attacker.hasTag("avatar:in_avatar_state")) {
+        amount = amount * 2.5;
+      }
+    } catch (e) {
+      /* ignore */
+    }
+  }
   let applied = false;
   let killed = false;
   let before = 1;

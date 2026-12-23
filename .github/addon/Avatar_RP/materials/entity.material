@@ -1,0 +1,8 @@
+{
+  "materials": {
+    "version": "1.0.0",
+    "avatar_emissive:entity_emissive_alpha": {
+      "+defines": ["USE_EMISSIVE"]
+    }
+  }
+}

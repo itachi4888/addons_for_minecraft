@@ -1,0 +1,102 @@
+{
+  "format_version": "1.21.50",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "avatar:winged_lemur",
+      "is_spawnable": true,
+      "is_summonable": true,
+      "is_experimental": false
+    },
+    "component_groups": {
+      "avatar:lemur_wild": {
+        "minecraft:tameable": {
+          "probability": 0.5,
+          "tame_items": [
+            "minecraft:apple",
+            "minecraft:melon_slice",
+            "minecraft:sweet_berries"
+          ],
+          "tame_event": {
+            "event": "avatar:on_tame",
+            "target": "self"
+          }
+        }
+      },
+      "avatar:lemur_tamed": {
+        "minecraft:is_tamed": {},
+        "minecraft:behavior.follow_owner": {
+          "priority": 2,
+          "speed_multiplier": 1.35,
+          "start_distance": 6,
+          "stop_distance": 2
+        }
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "winged_lemur",
+          "mob",
+          "animal"
+        ]
+      },
+      "minecraft:collision_box": {
+        "width": 0.65,
+        "height": 0.75
+      },
+      "minecraft:health": {
+        "value": 24,
+        "max": 24
+      },
+      "minecraft:movement": {
+        "value": 0.3
+      },
+      "minecraft:flying_speed": {
+        "value": 0.42
+      },
+      "minecraft:movement.fly": {},
+      "minecraft:navigation.fly": {
+        "can_path_over_water": true,
+        "can_path_from_air": true
+      },
+      "minecraft:physics": {
+        "has_gravity": true,
+        "has_collision": true
+      },
+      "minecraft:behavior.float": {
+        "priority": 0
+      },
+      "minecraft:behavior.random_fly": {
+        "priority": 5,
+        "xz_dist": 12,
+        "y_dist": 6,
+        "speed_multiplier": 0.9
+      },
+      "minecraft:behavior.look_at_player": {
+        "priority": 6,
+        "look_distance": 10
+      }
+    },
+    "events": {
+      "minecraft:entity_spawned": {
+        "add": {
+          "component_groups": [
+            "avatar:lemur_wild"
+          ]
+        }
+      },
+      "avatar:on_tame": {
+        "remove": {
+          "component_groups": [
+            "avatar:lemur_wild"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "avatar:lemur_tamed"
+          ]
+        }
+      }
+    }
+  }
+}

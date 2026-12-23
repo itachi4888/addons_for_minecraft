@@ -38,6 +38,7 @@ import {
   ensureScroll,
 } from "./database.js";
 import { sound, flash } from "./hud.js";
+import { tryActivateAvatarState, isAvatarStateActive, getAvatarStateSecondsLeft } from "./avatar_state.js";
 
 // ---------------------------------------------------------------------------
 //  UTILIDADES
@@ -214,6 +215,15 @@ async function runMastery(player) {
 
     // Los botones se registran con su acción para no depender de índices fijos
     const actions = [];
+    if (d.element === "avatar") {
+      const asSub = isAvatarStateActive(player)
+        ? `§aActivo (${getAvatarStateSecondsLeft(player)}s)`
+        : d.level >= 10
+          ? "§eListo · 45s (x2.5 daño)"
+          : "§7Requiere nivel 10+";
+      form.button(`§l§bEstado Avatar\n§r${asSub}`, "textures/items/nether_star");
+      actions.push("avatar_state");
+    }
     form.button("§l§eEquipar técnicas\n§r§7Elige tus slots táctiles", "textures/items/book_enchanted");
     actions.push("equip");
     form.button("§l§bVer técnicas\n§r§7Desbloqueos y pasivas", "textures/items/book_normal");
@@ -231,7 +241,10 @@ async function runMastery(player) {
     if (res.canceled) return;
     const action = actions[res.selection];
 
-    if (action === "equip") await runEquip(player);
+    if (action === "avatar_state") {
+      tryActivateAvatarState(player, false);
+      return;
+    } else if (action === "equip") await runEquip(player);
     else if (action === "view") await runView(player);
     else if (action === "reset") {
       const yes = await confirmReset(player);

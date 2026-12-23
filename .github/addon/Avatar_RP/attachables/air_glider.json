@@ -1,0 +1,20 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "avatar:air_glider",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/air_glider"
+      },
+      "geometry": {
+        "default": "geometry.avatar.air_glider"
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ]
+    }
+  }
+}

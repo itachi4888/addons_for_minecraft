@@ -87,11 +87,11 @@ Cada `.mcaddon` ya trae dentro el **Behavior Pack (BP)** y el **Resource Pack (R
 | **Agacharse + mirar ARRIBA + tocar** | Abre el selector de técnicas |
 | **Usar el Pergamino de Reinicio** | Vuelve al menú de elección de elemento |
 
-> **Fase 2 completa ya activa en `Avatar_Four_Elements_PE.mcaddon`**: las **25 técnicas activas** (5 por elemento, incluido No Maestro) y **10 pasivas** están implementadas sobre el motor de físicas vectoriales anti-tunneling: muro de hielo, pilar de piedra, onda sísmica, metal control, ráfaga ígnea, propulsión, anillo de fuego, relámpago, redirección, esfera de aire, corte de viento, vacío, bloqueo de Chi, búmeran, bomba de humo, estocada precisa, etc.
->
-> Las técnicas se desbloquean por nivel (o con `/scriptevent avatar:level 10` para probarlas rápido) y se equipan en el **Menú de Maestría** (agacharse + mirar arriba + tocar el Pergamino) o rotando con agacharse + tocar. El **Avatar** arranca con un elemento de los 4 en sus slots y puede equipar las 20 técnicas de Agua, Tierra, Fuego y Aire.
->
-> Técnicas que requieren **mantener pulsado**: Propulsión (`fire_jet`), Relámpago (`fire_lightning`, 2.5 s con barra de carga), Esfera de Aire (`air_sphere`) y Vacío (`air_vacuum`).
+> **Fase 3 completa ya activa en `Avatar_Four_Elements_PE.mcaddon`**:
+> - **Estado Avatar** (`scripts/avatar_state.js`): activación **automática** si el Avatar queda a `<= 3 HP` (1.5 corazones, cooldown de 10 min) o **manual** desde el nivel 10+ (agacharse + mirar totalmente abajo + saltar, o botón en el Menú de Maestría). Dura **45 s**: vuelo controlado hacia la mirada, daño **x2.5**, Chi **0**, cooldowns a la mitad y aura elemental orbital. Prueba rápida: `/scriptevent avatar:avatarstate`.
+> - **6 partículas personalizadas** (`avatar:water_whip`, `fire_blast`, `air_swirl`, `earth_rock`, `lightning_bolt`, `state_aura`).
+> - **Modelos 3D y entidades**: **Bisonte Volador (Appa)** (`avatar:sky_bison`, domesticable con heno/manzanas, montura para 3 jugadores), **Lémur Alado (Momo)** (`avatar:winged_lemur`, domesticable y volador) y **Planeador de los Nómadas Aire** (`avatar:air_glider`, impulsa hacia arriba al tocar en el aire consumiendo Chi).
+> - **Fase 2 completa incluida**: 25 técnicas activas y 10 pasivas sobre el motor de físicas vectoriales.
 
 ---
 

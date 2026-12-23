@@ -1,0 +1,79 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.avatar.air_glider",
+        "texture_width": 64,
+        "texture_height": 32,
+        "visible_bounds_width": 3,
+        "visible_bounds_height": 2,
+        "visible_bounds_offset": [
+          0,
+          1,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "body",
+          "pivot": [
+            0,
+            18,
+            2
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -1,
+                4,
+                2
+              ],
+              "size": [
+                2,
+                22,
+                2
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -18,
+                18,
+                2
+              ],
+              "size": [
+                17,
+                1,
+                10
+              ],
+              "uv": [
+                8,
+                0
+              ]
+            },
+            {
+              "origin": [
+                1,
+                18,
+                2
+              ],
+              "size": [
+                17,
+                1,
+                10
+              ],
+              "uv": [
+                8,
+                11
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

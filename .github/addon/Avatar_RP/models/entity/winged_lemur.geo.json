@@ -1,0 +1,209 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.avatar.winged_lemur",
+        "texture_width": 64,
+        "texture_height": 64,
+        "visible_bounds_width": 2,
+        "visible_bounds_height": 2,
+        "visible_bounds_offset": [
+          0,
+          0.5,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "body",
+          "pivot": [
+            0,
+            6,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -2.5,
+                4,
+                -4
+              ],
+              "size": [
+                5,
+                5,
+                8
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "head",
+          "parent": "body",
+          "pivot": [
+            0,
+            8,
+            -4
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -2.5,
+                6,
+                -8
+              ],
+              "size": [
+                5,
+                5,
+                4
+              ],
+              "uv": [
+                0,
+                14
+              ]
+            }
+          ]
+        },
+        {
+          "name": "ear_l",
+          "parent": "head",
+          "pivot": [
+            -2,
+            11,
+            -6
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -3,
+                11,
+                -6.5
+              ],
+              "size": [
+                2,
+                4,
+                1
+              ],
+              "uv": [
+                20,
+                14
+              ]
+            }
+          ]
+        },
+        {
+          "name": "ear_r",
+          "parent": "head",
+          "pivot": [
+            2,
+            11,
+            -6
+          ],
+          "cubes": [
+            {
+              "origin": [
+                1,
+                11,
+                -6.5
+              ],
+              "size": [
+                2,
+                4,
+                1
+              ],
+              "uv": [
+                20,
+                14
+              ]
+            }
+          ]
+        },
+        {
+          "name": "wing_l",
+          "parent": "body",
+          "pivot": [
+            -2.5,
+            7,
+            -1
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -11.5,
+                7,
+                -3
+              ],
+              "size": [
+                9,
+                1,
+                6
+              ],
+              "uv": [
+                26,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "wing_r",
+          "parent": "body",
+          "pivot": [
+            2.5,
+            7,
+            -1
+          ],
+          "cubes": [
+            {
+              "origin": [
+                2.5,
+                7,
+                -3
+              ],
+              "size": [
+                9,
+                1,
+                6
+              ],
+              "uv": [
+                26,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "tail",
+          "parent": "body",
+          "pivot": [
+            0,
+            6,
+            4
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -1,
+                5,
+                4
+              ],
+              "size": [
+                2,
+                2,
+                12
+              ],
+              "uv": [
+                0,
+                24
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

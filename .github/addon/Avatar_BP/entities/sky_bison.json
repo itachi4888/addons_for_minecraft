@@ -1,0 +1,148 @@
+{
+  "format_version": "1.21.50",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "avatar:sky_bison",
+      "is_spawnable": true,
+      "is_summonable": true,
+      "is_experimental": false
+    },
+    "component_groups": {
+      "avatar:bison_wild": {
+        "minecraft:tameable": {
+          "probability": 0.45,
+          "tame_items": [
+            "minecraft:hay_block",
+            "minecraft:apple"
+          ],
+          "tame_event": {
+            "event": "avatar:on_tame",
+            "target": "self"
+          }
+        }
+      },
+      "avatar:bison_tamed": {
+        "minecraft:is_tamed": {},
+        "minecraft:rideable": {
+          "seat_count": 3,
+          "controlling_seat": 0,
+          "family_types": [
+            "player"
+          ],
+          "interact_text": "action.interact.ride.horse",
+          "seats": [
+            {
+              "position": [
+                0.0,
+                2.2,
+                0.8
+              ]
+            },
+            {
+              "position": [
+                -0.55,
+                2.2,
+                -0.35
+              ]
+            },
+            {
+              "position": [
+                0.55,
+                2.2,
+                -0.35
+              ]
+            }
+          ]
+        },
+        "minecraft:input_ground_controlled": {},
+        "minecraft:can_power_jump": {},
+        "minecraft:healable": {
+          "items": [
+            {
+              "item": "minecraft:hay_block",
+              "heal_amount": 16
+            },
+            {
+              "item": "minecraft:apple",
+              "heal_amount": 6
+            }
+          ]
+        }
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "sky_bison",
+          "mob",
+          "animal"
+        ]
+      },
+      "minecraft:collision_box": {
+        "width": 2.4,
+        "height": 2.3
+      },
+      "minecraft:health": {
+        "value": 120,
+        "max": 120
+      },
+      "minecraft:movement": {
+        "value": 0.28
+      },
+      "minecraft:flying_speed": {
+        "value": 0.34
+      },
+      "minecraft:movement.fly": {},
+      "minecraft:navigation.fly": {
+        "can_path_over_water": true,
+        "can_path_from_air": true
+      },
+      "minecraft:physics": {
+        "has_gravity": true,
+        "has_collision": true
+      },
+      "minecraft:pushable": {
+        "is_pushable": false,
+        "is_pushable_by_piston": true
+      },
+      "minecraft:breathable": {
+        "total_supply": 15,
+        "suffocate_time": 0
+      },
+      "minecraft:behavior.float": {
+        "priority": 0
+      },
+      "minecraft:behavior.random_fly": {
+        "priority": 4,
+        "xz_dist": 16,
+        "y_dist": 8,
+        "speed_multiplier": 0.7
+      },
+      "minecraft:behavior.look_at_player": {
+        "priority": 6,
+        "look_distance": 12
+      }
+    },
+    "events": {
+      "minecraft:entity_spawned": {
+        "add": {
+          "component_groups": [
+            "avatar:bison_wild"
+          ]
+        }
+      },
+      "avatar:on_tame": {
+        "remove": {
+          "component_groups": [
+            "avatar:bison_wild"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "avatar:bison_tamed"
+          ]
+        }
+      }
+    }
+  }
+}
