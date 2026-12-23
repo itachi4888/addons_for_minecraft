@@ -1,0 +1,26 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "§6Avatar: Four Elements PE §7[RP]",
+    "description": "§eResource Pack §7- Texturas, textos e iconos del addon Avatar para Bedrock Mobile.",
+    "uuid": "f963df71-df3f-42f3-a035-98e9cc6e700a",
+    "version": [1, 0, 0],
+    "min_engine_version": [1, 21, 50]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "6148cb9f-e53f-4ce8-b65a-b7b5bebe5992",
+      "version": [1, 0, 0]
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "7c7820b5-3e75-48ac-8cc7-30fe27156531",
+      "version": [1, 0, 0]
+    }
+  ],
+  "metadata": {
+    "authors": ["Avatar Four Elements PE"]
+  }
+}

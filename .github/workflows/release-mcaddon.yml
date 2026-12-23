@@ -27,6 +27,10 @@ jobs:
       - name: Obtener repositorio
         uses: actions/checkout@v7
 
+      - name: Compilar el .mcaddon completo desde .github/addon
+        shell: bash
+        run: python3 .github/scripts/build_mcaddon.py
+
       - name: Comprobar que solo haya .mcaddon en la raiz
         shell: bash
         run: |

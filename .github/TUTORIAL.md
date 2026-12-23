@@ -11,7 +11,7 @@ En esta página de Release verás dos archivos adjuntos. **Elige uno** (no hace 
 
 | Archivo | Qué es |
 | --- | --- |
-| `Avatar_Four_Elements_PE.mcaddon` | **Versión más completa** (recomendada para probar): HUD, menú de Maestría, variantes de suelo/aire, 3 idiomas, comandos de prueba. |
+| `Avatar_Four_Elements_PE.mcaddon` | **Versión más completa** (recomendada para probar): Fase 2 Parte 1 (Agua y Tierra jugables con físicas y partículas), HUD, menú de Maestría, variantes de suelo/aire, 3 idiomas, comandos de prueba. |
 | `Avatar-Four-Elements-PE-Phase-1.mcaddon` | **Fase 1**, más sencilla: un Avatar por mundo por defecto y selector de técnicas. |
 
 Cada `.mcaddon` ya trae dentro el **Behavior Pack (BP)** y el **Resource Pack (RP)** enlazados. No instales los dos a la vez en el mismo mundo: son dos versiones del mismo addon.
@@ -87,7 +87,9 @@ Cada `.mcaddon` ya trae dentro el **Behavior Pack (BP)** y el **Resource Pack (R
 | **Agacharse + mirar ARRIBA + tocar** | Abre el selector de técnicas |
 | **Usar el Pergamino de Reinicio** | Vuelve al menú de elección de elemento |
 
-> Ambas versiones son la **base del sistema** (elemento, perfil, Chi, HUD y controles táctiles). Algunas técnicas avanzadas aún aparecen como *"Técnica en preparación"* porque su lógica de combate pertenece a una fase posterior; el resto del addon ya funciona.
+> **Fase 2 (Parte 1) ya activa en `Avatar_Four_Elements_PE.mcaddon`**: Agua y Tierra tienen sus 5 técnicas activas y 2 pasivas implementadas (proyectiles con físicas anti-tunneling, muro de hielo, pilar de piedra, onda sísmica, armadura, metal control, Sangre Control con luna llena, etc.). Fuego, Aire y No Maestro siguen en preparación hasta la Parte 2.
+>
+> Las técnicas se desbloquean por nivel (o con `/scriptevent avatar:level 10` para probarlas rápido) y se equipan en el **Menú de Maestría** (agacharse + mirar arriba + tocar el Pergamino) o rotando con agacharse + tocar.
 
 ---
 

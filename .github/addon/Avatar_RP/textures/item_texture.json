@@ -1,0 +1,12 @@
+{
+  "resource_pack_name": "avatar_four_elements",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "avatar_bending_scroll": {
+      "textures": "textures/items/bending_scroll"
+    },
+    "avatar_reset_token": {
+      "textures": "textures/items/reset_token"
+    }
+  }
+}

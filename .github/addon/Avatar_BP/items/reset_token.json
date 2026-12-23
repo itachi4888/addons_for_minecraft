@@ -1,0 +1,24 @@
+{
+  "format_version": "1.21.50",
+  "minecraft:item": {
+    "description": {
+      "identifier": "avatar:reset_token",
+      "menu_category": {
+        "category": "equipment",
+        "group": "itemGroup.name.tools"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "avatar_reset_token"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "§dOrbe de Reinicio"
+      },
+      "minecraft:max_stack_size": 16,
+      "minecraft:glint": true
+    }
+  }
+}
